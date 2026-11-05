@@ -11,7 +11,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 LABEL maintainer="Peter Siebler <peter.siebler@gmail.com>" \
       application="hc_smet_analytics" \
       com.centurylinklabs.watchtower.enable="false" \
-      dockerhand.check-update="false"
+      dockhand.check-update="false"
 
 # Wir setzen das Arbeitsverzeichnis auf /app/analytics
 WORKDIR /app/analytics
