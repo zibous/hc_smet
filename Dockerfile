@@ -35,4 +35,4 @@ HEALTHCHECK --interval=60s --timeout=5s --retries=3 --start-period=30s \
     CMD curl -sf http://localhost:5045/api/status || exit 1
 
 # ✨ KORREKTUR: Wir fügen '--app-dir /app' hinzu. Das zwingt Uvicorn dazu, die Pfade exakt so zu interpretieren wie dein lokales Makefile!
-CMD ["python3", "-m", "uvicorn", "app.main:app", "--app-dir", "/app", "--host", "0.0.0.0", "--port", "5045", "--no-access-log", "--log-level", "warning"]
+CMD ["python3", "-m", "uvicorn", "app.main:app", "--app-dir", "/app", "--host", "0.0.0.0", "--port", "5045", "--no-access-log", "--log-level", "info"]

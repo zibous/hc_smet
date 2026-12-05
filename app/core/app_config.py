@@ -7,6 +7,8 @@ from functools import cached_property, lru_cache
 from pathlib import Path
 from typing import Any
 
+import requests
+import yaml
 from dotenv import load_dotenv
 from pydantic import BaseModel, Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -140,16 +142,41 @@ class Settings(BaseSettings):
     POKEY_SERVICE: str = "POST"
     SENSOR_SCALE_FACTOR: float = 1.0
     FETCH_INTERVAL: int = 300
+    COSTS_URL: str = "http://localhost/config/energiepreise.yaml"
     STROMPREISE: dict[str, float] = Field(
         default_factory=lambda: {"2026": 0.24}
     )
     CO2_WERT: int = 380
-    LIMIT_CLASS_A: int= 100
-    LIMIT_CLASS_B: int=150
-    LIMIT_CLASS_C: int=200
-    LIMIT_CLASS_D: int=300
-    LIMIT_CLASS_E: int=400
-    LIMIT_CLASS_F: int=500
+    LIMIT_CLASS_A: int = 100
+    LIMIT_CLASS_B: int = 150
+    LIMIT_CLASS_C: int = 200
+    LIMIT_CLASS_D: int = 300
+    LIMIT_CLASS_E: int = 400
+    LIMIT_CLASS_F: int = 500
+
+    @model_validator(mode="after")
+    def load_strompreise_from_url(self) -> Settings:
+        """Lädt STROMPREISE ('se') per HTTP aus energiepreise.yaml."""
+        if not self.COSTS_URL:
+            return self
+
+        try:
+            response = requests.get(self.COSTS_URL, timeout=3)
+            response.raise_for_status()
+            raw = yaml.safe_load(response.text) or {}
+
+            preise: dict[str, float] = {}
+            for key, vals in raw.items():
+                if isinstance(vals, dict) and (isinstance(key, int) or str(key).isdigit()):
+                    if "se" in vals:
+                        preise[str(key)] = float(vals["se"])
+
+            if preise:
+                self.STROMPREISE = preise
+        except Exception:
+            pass
+
+        return self
 
     # =================================================================
     # DATABASE
@@ -220,8 +247,8 @@ class Settings(BaseSettings):
     # =================================================================
     # HOME ASSISTANT
     # =================================================================
-    HA_WEBHOOK_URL: str = ""
-    HA_WEBHOOK_ID: str = ""
+    HA_WEBHOOK_URL: str = "http://localhost;8123"
+    HA_WEBHOOK_ID: str = "hc_smet"
 
     # =================================================================
     # KPI DASHBOARD

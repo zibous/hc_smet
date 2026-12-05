@@ -1,6 +1,8 @@
 import time
 import sys
 from pathlib import Path
+import requests
+import yaml
 
 # Projektwurzel ermitteln
 ROOT = Path(__file__).resolve().parents[2]

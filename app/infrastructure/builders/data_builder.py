@@ -106,12 +106,11 @@ def build_kpis(current, previous=None, period="today"):
             if prev_total != 0:
                 delta = (total - prev_total) / prev_total * 100
 
-    ## -----------------------------------------------------------------------
-    ## TODO: how to get the YEAR ??
-    ## 1. get from settings.STROMPREISE = json.loads(os.getenv("STROMPREISE"))
-    ## 2. preis = STROMPREISE.get("2026", 0.24)
-    ## -----------------------------------------------------------------------
-    _kwhpreis = 0.24
+    # Aktuelles Jahr ermitteln und Strompreis aus settings.STROMPREISE holen
+    current_year = str(datetime.now().year)
+    fallback_preis = next(iter(reversed(settings.STROMPREISE.values())), 0.24)
+    _kwhpreis = settings.STROMPREISE.get(current_year, fallback_preis)
+
     cost = total * _kwhpreis
 
     return {
