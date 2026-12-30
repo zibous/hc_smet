@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: build up down restart rebuild logs logs-tail ps stop start shell health run dev install clean help
+.PHONY: build-base build up down restart rebuild logs logs-tail ps stop start shell health run dev install clean help
 
 # ---------------------------------------------------------
 # Dynamic Environment & Variables
@@ -69,7 +69,10 @@ db-check:
 # ---------------------------------------------------------
 # 🐋 DOCKER AUTOMATION
 # ---------------------------------------------------------
-build:
+build-base:
+	docker build -f ../../base_image/Dockerfile.base -t hc-python-base:py312 ../../base_image
+
+build: build-base
 	docker compose build
 
 up:
@@ -82,7 +85,7 @@ down:
 restart:
 	docker compose restart
 
-rebuild:
+rebuild: build-base
 	docker compose down
 	docker compose build --no-cache
 	docker compose up -d --force-recreate

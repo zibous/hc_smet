@@ -8,7 +8,7 @@ FORGEJO_USER = peter
 FORGEJO_URL  = http://$(FORGEJO_IP):$(FORGEJO_PORT)/$(FORGEJO_USER)/$(PROJECT_NAME).git
 
 .DEFAULT_GOAL := help
-.PHONY: build up down restart rebuild logs logs-tail ps stop start shell health run dev install clean help
+.PHONY: build-base check-config build up down restart rebuild logs logs-tail ps stop start shell health run dev install clean help
 
 # ---------------------------------------------------------
 # Python interpreter (venv preferred, fallback python3)
@@ -28,7 +28,13 @@ dev: ## Startet lokal mit auto-reload
 # ---------------------------------------------------------
 # Docker
 # ---------------------------------------------------------
-build: ## Build Docker image
+build-base: ## Build the shared Python/OS base image
+	docker build -f ../base_image/Dockerfile.base -t hc-python-base:py312 ../base_image
+
+check-config: ## Validate the Docker Compose configuration
+	docker compose config
+
+build: build-base ## Build Docker image
 	docker compose build
 
 up: ## Start containers
@@ -40,7 +46,7 @@ down: ## Stop containers
 restart: ## Restart containers
 	docker compose restart
 
-rebuild: ## Rebuild and restart (no cache)
+rebuild: build-base ## Rebuild and restart (no cache)
 	docker compose down
 	docker compose build --no-cache
 	docker compose up -d --force-recreate
@@ -64,7 +70,7 @@ shell: ## Shell into container
 	docker compose exec $(CONTAINER) /bin/bash
 
 health: ## Check health endpoint
-	@curl -sf http://localhost:5045/api/satus | python3 -m json.tool || echo "UNHEALTHY"
+	@curl -sf http://localhost:8096/api/status | python3 -m json.tool || echo "UNHEALTHY"
 
 # ---------------------------------------------------------
 # Development
@@ -114,7 +120,7 @@ graph: ## Klassen und Ablauf diagram
 jsbuild: ## 🔧 Komprimiert JS und CSS parallel über Docker – maximal optimiert
 	@echo "📦 Starte JS & CSS Bundling via Docker & esbuild..."
 	@cp ../shared/themes/theme.css frontend/static/css/theme.css
-	@docker run --rm -v "$$(pwd)":/app -w /app node:20-alpine sh -c "\
+	@docker run --rm -v "$$(pwd)":/app -w /app local/esbuild:0.28.2 sh -c "\
 		npx esbuild frontend/static/js/main.js --bundle --minify --sourcemap --target=es2020 --outfile=frontend/static/js/app.bundle.js && \
 		npx esbuild frontend/static/js/live/main.js --bundle --minify --sourcemap --target=es2020 --outfile=frontend/static/js/live/main.bundle.js && \
 		npx esbuild frontend/static/css/style.css --bundle --minify --sourcemap --outfile=frontend/static/css/style.bundle.css && \

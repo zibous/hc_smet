@@ -3,5 +3,5 @@
 # =========================================================
 
 apscheduler==3.10.4
-python-dotenv==1.2.2
-Requests==2.34.2
+python-dotenv==1.2.5
+requests==2.34.2

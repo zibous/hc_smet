@@ -1,4 +1,4 @@
-FROM python:3.12-slim
+FROM hc-python-base:py312
 
 # Environment variables
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -17,10 +17,6 @@ LABEL maintainer="Peter Siebler <peter.siebler@gmail.com>" \
 WORKDIR /app/analytics
 
 # System-Abhängigkeiten schlank und ohne Cache-Müll installieren
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    ca-certificates curl && \
-    rm -rf /var/lib/apt/lists/*
-
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
